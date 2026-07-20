@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=swap');
+*{
+    font-family: "DM Sans",sans-serif;
+}
+@keyframes fade-in{
+    from{
+        opacity:0;
+        transform:translate(10px);
+    }
+    to{
+        opacity:0;
+        transform:translate(0);
+    }
+}
+.animate-fade-in{
+    animation:fade-in 0.4s ease-out forwards;
+}
