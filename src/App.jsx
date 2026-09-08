@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_MODEL = "llama-3.1-8b-instant";
+const GROQ_MODEL = "openai/gpt-oss-120b";
 
 const SYSTEM_PROMPT = `You are a no-nonsense nutrition coach. Someone tells you a junk food they crave - you give them ONE honest, realistic swap.
 
@@ -33,7 +33,8 @@ async function fetchSubstitute(food) {
     body: JSON.stringify({
       model: GROQ_MODEL,
       temperature: 0.75,
-      max_tokens: 350,
+      max_tokens: 600,
+      response_format: { type: "json_object" },
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: `I eat ${food} constantly. What should I switch to?` },
@@ -226,7 +227,7 @@ export default function App() {
         </div>
 
         <div className="px-8 py-6 border-t border-white/6 mt-auto">
-          <p className="text-white/15 text-xs tracking-wide">Groq · LLaMA 3 · React + Vite</p>
+          <p className="text-white/15 text-xs tracking-wide">Groq · GPT-OSS 120B · React + Vite</p>
         </div>
       </aside>
 
