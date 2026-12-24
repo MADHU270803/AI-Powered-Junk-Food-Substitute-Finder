@@ -1,56 +1,17 @@
 import { useState } from "react";
 
-const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_MODEL = "openai/gpt-oss-120b";
-
-const SYSTEM_PROMPT = `You are a no-nonsense nutrition coach. Someone tells you a junk food they crave - you give them ONE honest, realistic swap.
-
-Rules:
-- The substitute must be available at any regular grocery store
-- Match the craving type (salty -> salty, sweet -> sweet, crunchy -> crunchy)
-- Sound like a person, not a food label
-- Never say "nutrient-dense", "wholesome", or "guilt-free"
-- The transition tip must be specific and practical, not generic
-
-Respond ONLY with a raw JSON object - no markdown, no backticks, no extra text:
-
-{
-  "junkFood": "exact food the user mentioned",
-  "substituteName": "name of the healthy swap (short, 1-4 words)",
-  "substituteDetail": "one sentence description of it",
-  "whyItsBetter": "2 sentences max - specific nutrition facts, human tone",
-  "transitionTip": "one concrete, specific tip to make the switch easier"
-}`;
-
 async function fetchSubstitute(food) {
-  const apiKey = import.meta.env.VITE_GROQ_API_KEY;
-  const response = await fetch(GROQ_API_URL, {
+  const response = await fetch("/api/suggest", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      temperature: 0.75,
-      max_tokens: 600,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: `I eat ${food} constantly. What should I switch to?` },
-      ],
-    }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ food }),
   });
 
-  if (!response.ok) {
-    const err = await response.json();
-    throw new Error(err?.error?.message || "API request failed");
-  }
-
   const data = await response.json();
-  const raw = data.choices[0]?.message?.content?.trim();
-  const cleaned = raw.replace(/```json|```/g, "").trim();
-  return JSON.parse(cleaned);
+  if (!response.ok) {
+    throw new Error(data?.error || "API request failed");
+  }
+  return data;
 }
 
 const QUICK_PICKS = ["Chips", "Soda", "Chocolate", "Icecream", "Burger", "Fries", "Pizza", "Cookies"];
